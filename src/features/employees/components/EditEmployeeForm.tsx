@@ -9,9 +9,13 @@ import { EmployeeNotFound } from "@/features/employees/components/EmployeeNotFou
 import { ErrorState } from "@/components/common/ErrorState";
 
 export function EditEmployeeForm({ id }: { id: string }) {
-  const { data, isPending, isError, refetch, isFetching } = useEmployee(id);
+  const validId = /^[0-9a-fA-F]{24}$/.test(id);
+  const { data, isPending, isError, refetch, isFetching } = useEmployee(
+    id,
+    validId,
+  );
 
-  if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) return <EmployeeNotFound />;
+  if (!validId) return <EmployeeNotFound />;
 
   if (isPending) return <EmployeeDetailsSkeleton />;
 

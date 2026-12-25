@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { getSession } from "@/server/auth/session";
+import { getSession, homePathForSession } from "@/server/auth/session";
 import { BrandPanel } from "@/features/auth/components/BrandPanel";
 import { Logo } from "@/components/common/Logo";
 
@@ -10,7 +10,7 @@ export default async function AuthLayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
-  if (session) redirect("/dashboard");
+  if (session) redirect(homePathForSession(session));
 
   return (
     <div className="flex min-h-screen w-full bg-background">

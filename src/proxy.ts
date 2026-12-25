@@ -85,7 +85,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const claims = await readToken(token);
 
   if (!claims) {
-    if (pathname === "/api/health" || pathname === "/api/auth/login") {
+    if (
+      pathname === "/api/health" ||
+      pathname === "/api/auth/login" ||
+      pathname === "/api/auth/logout"
+    ) {
       return NextResponse.next();
     }
 
@@ -102,7 +106,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     if (pathname === "/login") return NextResponse.next();
 
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     const response = NextResponse.redirect(loginUrl);
     if (token)
       response.cookies.set(AUTH_COOKIE_NAME, "", { maxAge: 0, path: "/" });

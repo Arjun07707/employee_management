@@ -6,6 +6,7 @@ const LOGIN_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1_000;
 const API_LIMIT = 120;
 const API_WINDOW_MS = 60 * 1_000;
+const MAX_WINDOW_MS = Math.max(LOGIN_WINDOW_MS, API_WINDOW_MS);
 const CLEANUP_INTERVAL_MS = 5 * 60 * 1_000;
 
 const buckets = new Map<string, number[]>();
@@ -17,7 +18,7 @@ function cleanup(now: number): void {
   for (const [key, timestamps] of buckets) {
     if (
       timestamps.length === 0 ||
-      now - timestamps[timestamps.length - 1]! > API_WINDOW_MS
+      now - timestamps[timestamps.length - 1]! > MAX_WINDOW_MS
     ) {
       buckets.delete(key);
     }

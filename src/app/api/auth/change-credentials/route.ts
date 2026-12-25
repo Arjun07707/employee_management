@@ -1,4 +1,5 @@
 import { ok } from "@/server/http/api-response";
+import { parseJson } from "@/server/http/parse-body";
 import { withApi, enforceRateLimit } from "@/server/http/with-api";
 import { setAuthCookie } from "@/server/auth/cookies";
 import { changeOwnCredentials } from "@/server/services/account.service";
@@ -11,7 +12,7 @@ export const POST = withApi(
 
     const { user: updated, token } = await changeOwnCredentials(
       user!.id,
-      changeCredentialsSchema.parse(await request.json()),
+      await parseJson(request, changeCredentialsSchema),
     );
 
     const res = ok(updated, "Credentials updated successfully");

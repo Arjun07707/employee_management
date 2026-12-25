@@ -171,6 +171,15 @@ export function EmployeeForm({ mode, employee, onSaved }: EmployeeFormProps) {
           setLoginError("Enter a username for the login account.");
           return;
         }
+        if (!usernameStatus.isOk) {
+          setLoginError(
+            usernameStatus.status === "checking"
+              ? "Checking username availability. Please wait a moment."
+              : usernameStatus.message ||
+                  "Choose a valid, available username for the login account.",
+          );
+          return;
+        }
         if (!passwordSchema.safeParse(password).success) {
           setLoginError(
             "Password must be at least 8 characters and include an uppercase letter, a lowercase letter and a number.",
@@ -207,7 +216,9 @@ export function EmployeeForm({ mode, employee, onSaved }: EmployeeFormProps) {
             toast.success(`Login created for ${result.name}`);
           } catch (error) {
             if (error instanceof ApiError) {
-              toast.error(error.message);
+              toast.error(
+                `${result.name} was created, but login provisioning failed: ${error.message}`,
+              );
             } else {
               toast.error(
                 "Employee created, but login provisioning failed. You can add it from the employee details page.",

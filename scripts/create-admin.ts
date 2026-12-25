@@ -49,6 +49,8 @@ async function main(): Promise<void> {
         mustChangePassword: false,
         employeeRef: null,
       },
+      // Resetting the admin password must invalidate existing sessions.
+      $inc: { tokenVersion: 1 },
     },
     { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   ).lean();

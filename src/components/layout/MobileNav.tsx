@@ -3,7 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, UserPlus, Menu } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  UserPlus,
+  Menu,
+  UserRound,
+  KeyRound,
+  CalendarDays,
+} from "lucide-react";
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/common/Logo";
@@ -23,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/employees", label: "All Employees", icon: Users },
   { href: "/employees/new", label: "Add Employee", icon: UserPlus },
+  { href: "/leaves", label: "Leave Requests", icon: CalendarDays },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -30,8 +39,14 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Hides mutating entries (Add Employee) from viewers. */
+/** Role-aware navigation: viewers lose mutations, employees only self-service. */
 function visibleItems(role: SessionUserDTO["role"]): NavItem[] {
+  if (role === "employee") {
+    return [
+      { href: "/me", label: "Profile", icon: UserRound },
+      { href: "/account", label: "Account", icon: KeyRound },
+    ];
+  }
   if (role === "admin") return NAV_ITEMS;
   return NAV_ITEMS.filter((item) => item.href !== "/employees/new");
 }

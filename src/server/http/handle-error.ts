@@ -107,6 +107,15 @@ export function handleError(error: unknown, requestId?: string): NextResponse {
         requestId,
       );
     }
+    if (key === "email") {
+      return fail(
+        409,
+        "Email already exists",
+        [{ field: "email", message: "This email is already in use" }],
+        undefined,
+        requestId,
+      );
+    }
     return fail(
       409,
       `Duplicate key on field: ${key ?? "unknown"}`,

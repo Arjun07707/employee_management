@@ -60,11 +60,16 @@ export const adminUpdateAccountSchema = z
     "Provide at least one field to update",
   );
 
+// Optional credential fields come from HTML forms as `""` when left blank.
+// Accept blank input as "not provided" rather than failing validation.
+const optionalNewUsername = z.union([z.literal(""), usernameSchema]).optional();
+const optionalNewPassword = z.union([z.literal(""), passwordSchema]).optional();
+
 export const changeCredentialsSchema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required").max(72),
-    newUsername: usernameSchema.optional(),
-    newPassword: passwordSchema.optional(),
+    newUsername: optionalNewUsername,
+    newPassword: optionalNewPassword,
   })
   .refine(
     (v) => v.newUsername || v.newPassword,

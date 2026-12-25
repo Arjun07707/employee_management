@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { LogOut, User as UserIcon } from "lucide-react";
+import Link from "next/link";
+import { KeyRound, LogOut, User as UserIcon } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -43,6 +44,19 @@ export function UserMenu({ user }: { user: SessionUserDTO }) {
         <DropdownMenuItem disabled>
           <UserIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
           <span className="capitalize">Role: {user.role}</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/me">
+            <UserIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+            Profile
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account">
+            <KeyRound className="size-4" strokeWidth={1.5} aria-hidden="true" />
+            Account
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 import { useEmployee } from "@/features/employees/hooks/use-employee";
 import { EmployeeDetails } from "@/features/employees/components/EmployeeDetails";
@@ -13,14 +13,19 @@ import { useSession } from "@/providers/session-provider";
 
 export default function EmployeeDetailsPage() {
   const user = useSession();
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
+  const validId = /^[0-9a-fA-F]{24}$/.test(id);
   const canEdit = user.role === "admin";
 
-  const { data, isPending, isError, refetch, isFetching } = useEmployee(id);
+  const { data, isPending, isError, refetch, isFetching } = useEmployee(
+    id,
+    validId,
+  );
   const [confirmDelete, setConfirmDelete] = React.useState(false);
 
-  if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) {
+  if (!validId) {
     return <EmployeeNotFound />;
   }
 
@@ -50,6 +55,7 @@ export default function EmployeeDetailsPage() {
         employee={data}
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
+        onDeleted={() => router.push("/employees")}
       />
     </>
   );

@@ -224,11 +224,16 @@ export async function adminUpdateAccount(
   passwordChangedAt: string | null;
   createdAt: string;
 }> {
+  // A soft-deleted employee must not have their login re-enabled or edited.
+  await getEmployeeEntity(employeeId);
+
   const user = await User.findOne({ employeeRef: employeeId });
   if (!user) throw new NotFoundError("This employee has no login yet");
 
   if (input.username && input.username !== user.username) {
     user.username = input.username;
+    // The username is part of the session token; force a fresh sign-in.
+    user.tokenVersion += 1;
   }
 
   if (input.newPassword) {
@@ -266,6 +271,14 @@ export async function changeOwnCredentials(
   if (!ok) {
     throw new BadRequestError("Current password is incorrect", [
       { field: "currentPassword", message: "Current password is incorrect" },
+    ]);
+  }
+
+  // A forced password change must actually set a new password; changing only
+  // the username must not satisfy the requirement.
+  if (user.mustChangePassword && !input.newPassword) {
+    throw new BadRequestError("You must set a new password before continuing", [
+      { field: "newPassword", message: "A new password is required" },
     ]);
   }
 

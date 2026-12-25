@@ -33,15 +33,26 @@ export default function EmployeesPage() {
     state.query,
   );
 
-  // Export link carries the active search/filters (not paging).
+  // Export link carries the active search/filters and sort order (not paging).
   const exportHref = React.useMemo(() => {
     const params = new URLSearchParams();
     if (state.search) params.set("search", state.search);
     if (state.department) params.set("department", state.department);
     if (state.status) params.set("status", state.status);
+    params.set("sortBy", state.sortBy);
+    params.set("order", state.order);
     const qs = params.toString();
     return `/api/employees/export${qs ? `?${qs}` : ""}`;
-  }, [state.search, state.department, state.status]);
+  }, [state.search, state.department, state.status, state.sortBy, state.order]);
+
+  const totalPages = data?.pagination.totalPages ?? 0;
+  const outOfRange = Boolean(totalPages > 0 && state.page > totalPages);
+
+  // Deleting the last row on the last page (or editing filters) can leave the
+  // URL pointing past the final page; snap back to the last valid page.
+  React.useEffect(() => {
+    if (outOfRange) state.setPage(totalPages);
+  }, [outOfRange, totalPages, state]);
 
   const [detailEmployee, setDetailEmployee] = React.useState<Employee | null>(
     null,
@@ -125,12 +136,12 @@ export default function EmployeesPage() {
           onRetry={() => void refetch()}
           retrying={isFetching}
         />
-      ) : isPending ? (
+      ) : isPending || outOfRange ? (
         <EmployeeTableSkeleton />
       ) : employees.length === 0 ? (
         <div className="rounded-card border border-border bg-surface">
           <EmptyState
-            isEmpty={!isFiltered}
+            isEmpty={!isFiltered && (pagination?.total ?? 0) === 0}
             onClearFilters={isFiltered ? state.clearFilters : undefined}
           />
         </div>

@@ -1,4 +1,4 @@
-import type { EmployeeStatus } from "@/shared/constants";
+import type { EmployeeStatus, LeaveStatus } from "@/shared/constants";
 
 /** ₹ 12,50,000 — Indian digit grouping. */
 export function formatINR(value: number): string {
@@ -26,6 +26,24 @@ export function formatDate(value: string | Date): string {
     month: "short",
     year: "numeric",
   }).format(date);
+}
+
+/** 12 Mar 2024 for calendar dates (yyyy-MM-dd), without timezone drift. */
+export function formatCalendarDate(value: string | Date): string {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year!, month! - 1, day!));
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  }
+
+  return formatDate(value);
 }
 
 /** 29 October 2026 */
@@ -73,6 +91,12 @@ export const STATUS_LABELS: Record<EmployeeStatus, string> = {
   active: "Active",
   inactive: "Inactive",
   on_leave: "On Leave",
+};
+
+export const LEAVE_STATUS_LABELS: Record<LeaveStatus, string> = {
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
 };
 
 export function greetingForHour(date: Date = new Date()): string {

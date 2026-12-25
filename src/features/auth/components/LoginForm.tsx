@@ -16,10 +16,30 @@ import { UsernameField } from "@/components/forms/UsernameField";
 import { PasswordField } from "@/components/forms/PasswordField";
 import { cn } from "@/lib/utils";
 
+/** Only allow internal, non-API, non-login paths as a post-login target. */
+function safeNextPath(value: string | null): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  if (value.includes("\\") || /[\u0000-\u001f]/.test(value)) return null;
+
+  try {
+    const base = "http://internal.local";
+    const url = new URL(value, base);
+    if (url.origin !== base) return null;
+    if (url.pathname === "/" || url.pathname === "/login") return null;
+    if (url.pathname.startsWith("/login/")) return null;
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return null;
+    }
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
+  const next = safeNextPath(searchParams.get("next"));
 
   const { submit } = useAuth();
   const cardRef = React.useRef<HTMLDivElement>(null);
@@ -74,8 +94,12 @@ export function LoginForm() {
 
     if (result.ok) {
       setSucceeded(true);
+      // A forced password change always takes precedence over the `next` URL.
+      const destination = result.mustChangePassword
+        ? (result.redirectTo ?? "/account?required=1")
+        : (next ?? result.redirectTo ?? "/dashboard");
       window.setTimeout(() => {
-        router.replace(next ?? "/dashboard");
+        router.replace(destination);
         router.refresh();
       }, 450);
       return;

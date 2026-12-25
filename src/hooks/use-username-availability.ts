@@ -41,6 +41,7 @@ export function useUsernameAvailability(
   value: string,
   opts: { forEmployeeId?: string; enabled?: boolean } = {},
 ) {
+  const checkEnabled = opts.enabled ?? true;
   const normalized = value.trim().toLowerCase();
   const debounced = useDebouncedValue(normalized, USERNAME_CHECK_DEBOUNCE_MS);
   const settled = normalized === debounced;
@@ -54,16 +55,15 @@ export function useUsernameAvailability(
     queryFn: ({ signal }) =>
       accountApi.checkUsername(debounced, opts.forEmployeeId, signal),
     enabled:
-      (opts.enabled ?? true) &&
-      settled &&
-      usernameSchema.safeParse(debounced).success,
+      checkEnabled && settled && usernameSchema.safeParse(debounced).success,
     staleTime: 10_000,
     gcTime: 30_000,
     retry: false,
   });
 
   let status: UsernameStatus;
-  if (!normalized) status = "idle";
+  if (!checkEnabled) status = "idle";
+  else if (!normalized) status = "idle";
   else if (isReserved) status = "reserved";
   else if (!local.success)
     status = normalized.length < USERNAME_MIN ? "hint" : "invalid";
@@ -96,6 +96,6 @@ export function useUsernameAvailability(
     message,
     suggestions: query.data?.suggestions ?? [],
     isOk: ok,
-    isBlocking: !!normalized && !ok,
+    isBlocking: checkEnabled && !!normalized && !ok,
   };
 }

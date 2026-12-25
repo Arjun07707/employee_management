@@ -9,6 +9,9 @@ import {
   UserPlus,
   PanelLeftClose,
   PanelLeft,
+  UserRound,
+  KeyRound,
+  CalendarDays,
 } from "lucide-react";
 
 import { useMotion } from "@/animations/use-motion";
@@ -43,12 +46,24 @@ const SECTIONS: NavSection[] = [
     items: [
       { href: "/employees", label: "All Employees", icon: Users },
       { href: "/employees/new", label: "Add Employee", icon: UserPlus },
+      { href: "/leaves", label: "Leave Requests", icon: CalendarDays },
     ],
   },
 ];
 
-/** Hides mutating entries (Add Employee) from viewers. */
+/** Role-aware navigation: viewers lose mutations, employees only self-service. */
 function visibleSections(role: SessionUserDTO["role"]): NavSection[] {
+  if (role === "employee") {
+    return [
+      {
+        title: "Account",
+        items: [
+          { href: "/me", label: "Profile", icon: UserRound },
+          { href: "/account", label: "Account", icon: KeyRound },
+        ],
+      },
+    ];
+  }
   if (role === "admin") return SECTIONS;
   return SECTIONS.map((section) => ({
     ...section,

@@ -17,6 +17,9 @@ const TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/employees": "All Employees",
   "/employees/new": "Add Employee",
+  "/leaves": "Leave Requests",
+  "/me": "Profile",
+  "/account": "Account",
 };
 
 function titleForPath(pathname: string): string {
@@ -31,7 +34,10 @@ function titleForPath(pathname: string): string {
 function breadcrumbForPath(pathname: string): string[] {
   const title = titleForPath(pathname);
   if (pathname === "/dashboard") return ["Overview", title];
-  if (pathname.startsWith("/employees")) return ["People", title];
+  if (pathname.startsWith("/employees") || pathname.startsWith("/leaves")) {
+    return ["People", title];
+  }
+  if (pathname === "/me" || pathname === "/account") return ["Settings", title];
   return [title];
 }
 

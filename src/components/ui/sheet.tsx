@@ -32,15 +32,13 @@ export const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
           )}
           {...props}
         >
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            {children}
-            <SheetPrimitive.Close
-              aria-label="Close navigation"
-              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X className="size-4" strokeWidth={1.5} />
-            </SheetPrimitive.Close>
-          </div>
+          {children}
+          <SheetPrimitive.Close
+            aria-label="Close navigation"
+            className="absolute right-3 top-3 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-4" strokeWidth={1.5} />
+          </SheetPrimitive.Close>
         </SheetPrimitive.Content>
       </SheetPrimitive.Portal>
     );

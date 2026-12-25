@@ -8,8 +8,12 @@ export interface LoginInput {
   password: string;
 }
 
-export async function login(input: LoginInput): Promise<SessionUserDTO> {
-  return apiFetch<SessionUserDTO>("/api/auth/login", {
+export interface LoginResponse extends SessionUserDTO {
+  redirectTo: string;
+}
+
+export async function login(input: LoginInput): Promise<LoginResponse> {
+  return apiFetch<LoginResponse>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify(input),
     skipAuthRedirect: true,
@@ -32,12 +36,9 @@ export async function me(): Promise<SessionUserDTO | null> {
 
 export async function changeCredentials(
   input: z.infer<typeof changeCredentialsFormSchema>,
-): Promise<{ user: SessionUserDTO; token: string }> {
-  return apiFetch<{ user: SessionUserDTO; token: string }>(
-    "/api/auth/change-credentials",
-    {
-      method: "POST",
-      body: JSON.stringify(input),
-    },
-  );
+): Promise<SessionUserDTO> {
+  return apiFetch<SessionUserDTO>("/api/auth/change-credentials", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }

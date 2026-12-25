@@ -177,6 +177,14 @@ export async function updateEmployee(
 
   if (!document) throw new NotFoundError("Employee not found");
 
+  // Keep the linked login's display name in sync with the employee record.
+  if (input.name) {
+    await User.updateOne(
+      { employeeRef: document._id },
+      { $set: { name: document.name } },
+    );
+  }
+
   return toEmployeeDTO(asDtoInput(document));
 }
 

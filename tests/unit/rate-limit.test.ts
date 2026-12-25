@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TooManyRequestsError } from "@/server/http/errors";
 import {
@@ -8,6 +8,7 @@ import {
 
 describe("login rate limiter", () => {
   beforeEach(() => {
+    vi.useRealTimers();
     resetRateLimits();
   });
 
@@ -27,7 +28,7 @@ describe("login rate limiter", () => {
     }
   });
 
-  it("tracks separate emails independently", () => {
+  it("tracks separate accounts independently", () => {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       checkLoginRateLimit("127.0.0.1", "first@example.com");
     }
@@ -35,5 +36,24 @@ describe("login rate limiter", () => {
     expect(() =>
       checkLoginRateLimit("127.0.0.1", "second@example.com"),
     ).not.toThrow();
+  });
+
+  it("does not clear login buckets during the shorter API cleanup interval", () => {
+    vi.useFakeTimers();
+    const start = new Date("2026-01-01T00:00:00.000Z");
+    vi.setSystemTime(start);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      checkLoginRateLimit("127.0.0.1", "user@example.com");
+    }
+
+    // Past the 5-minute cleanup interval and the 1-minute API window, but
+    // still inside the 15-minute login window.
+    vi.advanceTimersByTime(6 * 60 * 1_000);
+
+    expect(() => checkLoginRateLimit("127.0.0.1", "user@example.com")).toThrow(
+      TooManyRequestsError,
+    );
   });
 });

@@ -15,6 +15,14 @@ export const EMPLOYEE_STATUSES = ["active", "inactive", "on_leave"] as const;
 
 export type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];
 
+export const LEAVE_STATUSES = ["pending", "approved", "rejected"] as const;
+
+export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
+
+export const LEAVE_REVIEW_DECISIONS = ["approved", "rejected"] as const;
+
+export type LeaveReviewDecision = (typeof LEAVE_REVIEW_DECISIONS)[number];
+
 export const SORT_FIELDS = [
   "name",
   "email",

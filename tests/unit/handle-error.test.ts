@@ -44,6 +44,17 @@ describe("handleError", () => {
     expect(response.status).toBe(409);
   });
 
+  it("maps a duplicate email key to a 409 email field error", async () => {
+    const response = handleError({ code: 11000, keyPattern: { email: 1 } });
+    const body = await response.json();
+
+    expect(response.status).toBe(409);
+    expect(body).toMatchObject({
+      success: false,
+      errors: [{ field: "email" }],
+    });
+  });
+
   it("does not leak unexpected error details", async () => {
     const response = handleError(new Error("database password is hunter2"));
     const body = await response.json();

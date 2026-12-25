@@ -39,6 +39,7 @@ const DepartmentChart = dynamic(
 
 export default function DashboardPage() {
   const user = useSession();
+  const canEdit = user.role === "admin";
   const { data, isPending, isError, refetch, isFetching } = useDashboardStats();
 
   const isEmpty = !isPending && (data?.totalEmployees ?? 0) === 0;
@@ -72,14 +73,20 @@ export default function DashboardPage() {
               </PageTitle>
             </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button asChild>
-              <Link href="/employees/new">
-                <Plus className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                Add Employee
-              </Link>
-            </Button>
-          </div>
+          {canEdit ? (
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Button asChild>
+                <Link href="/employees/new">
+                  <Plus
+                    className="size-4"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  Add Employee
+                </Link>
+              </Button>
+            </div>
+          ) : null}
         </div>
         <div className="mt-5 space-y-[3px]" aria-hidden="true">
           <div className="h-px bg-border" />
@@ -91,14 +98,18 @@ export default function DashboardPage() {
         <div className="rounded-card border border-dashed border-border bg-surface p-12 text-center">
           <p className="section-title text-foreground">Welcome aboard 👋</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Add your first employee to start seeing live statistics here.
+            {canEdit
+              ? "Add your first employee to start seeing live statistics here."
+              : "There are no employees in the directory yet."}
           </p>
-          <Button asChild className="mt-5">
-            <Link href="/employees/new">
-              <Plus className="size-4" strokeWidth={1.5} aria-hidden="true" />
-              Add your first employee
-            </Link>
-          </Button>
+          {canEdit ? (
+            <Button asChild className="mt-5">
+              <Link href="/employees/new">
+                <Plus className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                Add your first employee
+              </Link>
+            </Button>
+          ) : null}
         </div>
       ) : (
         <>

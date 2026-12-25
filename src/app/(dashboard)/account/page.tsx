@@ -14,13 +14,18 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSession } from "@/providers/session-provider";
+import { ApiError } from "@/lib/api-client";
 
 export default function AccountPage() {
   const router = useRouter();
+  const session = useSession();
 
   const {
     register,
     handleSubmit,
+    reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof changeCredentialsFormSchema>>({
     resolver: zodResolver(changeCredentialsFormSchema),
@@ -34,11 +39,46 @@ export default function AccountPage() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
+    if (session.mustChangePassword && !values.newPassword) {
+      setError("newPassword", { message: "A new password is required" });
+      return;
+    }
+
     try {
-      await changeCredentials(values);
+      const updated = await changeCredentials(values);
+      const wasForcedChange = session.mustChangePassword;
       toast.success("Credentials updated successfully");
+
+      if (wasForcedChange) {
+        router.replace(updated.role === "employee" ? "/me" : "/dashboard");
+        router.refresh();
+        return;
+      }
+
+      reset({
+        currentPassword: "",
+        newUsername: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
       router.refresh();
     } catch (error) {
+      if (error instanceof ApiError) {
+        const fields = error.fieldErrors();
+        let mappedFieldError = false;
+        for (const [field, message] of Object.entries(fields)) {
+          if (
+            field === "currentPassword" ||
+            field === "newUsername" ||
+            field === "newPassword"
+          ) {
+            setError(field, { message });
+            mappedFieldError = true;
+          }
+        }
+        if (!mappedFieldError) toast.error(error.message);
+        return;
+      }
       toast.error(
         error instanceof Error ? error.message : "Failed to update credentials",
       );
@@ -67,6 +107,15 @@ export default function AccountPage() {
 
       <div className="rounded-card border border-border bg-surface p-6 shadow-card">
         <p className="eyebrow text-muted-foreground">01 / Credentials</p>
+        {session.mustChangePassword ? (
+          <div
+            role="status"
+            className="mt-4 rounded-input border border-border bg-surface-2 px-3.5 py-3 text-sm text-foreground"
+          >
+            Your administrator has asked you to set a new password before you
+            continue. Enter your temporary password and choose a new one below.
+          </div>
+        ) : null}
         <form onSubmit={onSubmit} noValidate className="mt-5 space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="currentPassword">Current password</Label>
@@ -119,7 +168,7 @@ export default function AccountPage() {
             <Label htmlFor="newPassword">
               New password{" "}
               <span className="font-normal text-muted-foreground">
-                Optional
+                {session.mustChangePassword ? "Required" : "Optional"}
               </span>
             </Label>
             <Input

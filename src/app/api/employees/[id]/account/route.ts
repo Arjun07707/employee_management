@@ -1,4 +1,5 @@
 import { ok, created } from "@/server/http/api-response";
+import { parseJson } from "@/server/http/parse-body";
 import { withApi } from "@/server/http/with-api";
 import {
   createAccountForEmployee,
@@ -21,7 +22,7 @@ export const POST = withApi<{ id: string }>(
     created(
       await createAccountForEmployee(
         params.id,
-        createAccountSchema.parse(await request.json()),
+        await parseJson(request, createAccountSchema),
         user!,
       ),
       "Login created successfully",
@@ -34,7 +35,7 @@ export const PATCH = withApi<{ id: string }>(
     ok(
       await adminUpdateAccount(
         params.id,
-        adminUpdateAccountSchema.parse(await request.json()),
+        await parseJson(request, adminUpdateAccountSchema),
       ),
       "Account updated successfully",
     ),
