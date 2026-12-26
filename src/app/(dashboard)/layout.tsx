@@ -5,6 +5,7 @@ import { SessionProvider } from "@/providers/session-provider";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import { SidebarToggleProvider } from "@/components/layout/sidebar-toggle-context";
+import { NotificationBanner } from "@/features/notifications/components/NotificationBanner";
 
 export default async function DashboardLayout({
   children,
@@ -24,6 +25,7 @@ export default async function DashboardLayout({
             <Navbar user={session} />
 
             <main className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6">
+              <NotificationBanner enabled={session.role === "employee"} />
               {children}
             </main>
           </div>

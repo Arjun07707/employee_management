@@ -64,6 +64,10 @@ const userSchema = new Schema(
       type: Date,
       default: null,
     },
+    deletionScheduledAt: {
+      type: Date,
+      default: null,
+    },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",

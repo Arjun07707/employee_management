@@ -7,6 +7,7 @@ import type { SessionUserDTO } from "@/shared/types/account";
 import { connectDB } from "@/server/db/connect";
 import { ForbiddenError, UnauthorizedError } from "@/server/http/errors";
 import { User } from "@/server/models/user.model";
+import { isDeletionDue } from "./account-deletion";
 import { verifyToken } from "./jwt";
 
 /**
@@ -24,11 +25,16 @@ export async function getSession(): Promise<SessionUserDTO | null> {
   await connectDB();
   const user = await User.findById(payload.id)
     .select(
-      "name username role isActive tokenVersion mustChangePassword employeeRef",
+      "name username role isActive tokenVersion mustChangePassword employeeRef deletionScheduledAt",
     )
     .lean();
 
-  if (!user || !user.isActive || user.tokenVersion !== payload.tv) {
+  if (
+    !user ||
+    !user.isActive ||
+    isDeletionDue(user.deletionScheduledAt) ||
+    user.tokenVersion !== payload.tv
+  ) {
     return null;
   }
 
@@ -67,11 +73,16 @@ export async function requireRole(
 
   const u = await User.findById(payload.id)
     .select(
-      "name username role isActive tokenVersion mustChangePassword employeeRef",
+      "name username role isActive tokenVersion mustChangePassword employeeRef deletionScheduledAt",
     )
     .lean();
 
-  if (!u || !u.isActive || u.tokenVersion !== payload.tv) {
+  if (
+    !u ||
+    !u.isActive ||
+    isDeletionDue(u.deletionScheduledAt) ||
+    u.tokenVersion !== payload.tv
+  ) {
     throw new UnauthorizedError("Session expired. Please sign in again.");
   }
   if (u.mustChangePassword && !opts.allowMustChange) {

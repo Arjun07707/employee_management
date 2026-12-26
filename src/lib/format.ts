@@ -46,6 +46,20 @@ export function formatCalendarDate(value: string | Date): string {
   return formatDate(value);
 }
 
+/** 12 Mar 2024, 14:05 */
+export function formatDateTime(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 /** 29 October 2026 */
 export function formatLongDate(value: string | Date): string {
   const date = typeof value === "string" ? new Date(value) : value;

@@ -3,6 +3,7 @@ import "server-only";
 import mongoose, { type QueryFilter } from "mongoose";
 
 import {
+  ACCOUNT_DELETION_GRACE_HOURS,
   EMPLOYEE_COUNTER_ID,
   EMPLOYEE_ID_PREFIX,
   MAX_EXPORT_ROWS,
@@ -25,6 +26,7 @@ import { escapeRegex } from "@/server/security/escape-regex";
 import { buildCsv } from "@/server/utils/csv";
 import { toEmployeeDTO, type EmployeeDTOInput } from "@/server/utils/dto";
 import { User } from "@/server/models/user.model";
+import { createAccountDeletionNotification } from "@/server/services/notification.service";
 
 const SORT_MAP: Record<EmployeeQuery["sortBy"], string> = {
   name: "name",
@@ -191,19 +193,35 @@ export async function updateEmployee(
 export async function deleteEmployee(id: string): Promise<void> {
   assertObjectId(id);
 
+  const now = new Date();
+  const deletionScheduledAt = new Date(
+    now.getTime() + ACCOUNT_DELETION_GRACE_HOURS * 60 * 60 * 1000,
+  );
+
   const document = await Employee.findOneAndUpdate(
     { _id: id, isDeleted: false },
-    { $set: { isDeleted: true, deletedAt: new Date() } },
+    { $set: { isDeleted: true, deletedAt: now } },
     { returnDocument: "after" },
   ).lean();
 
   if (!document) throw new NotFoundError("Employee not found");
 
-  // Soft-deleting an employee automatically disables their login.
-  await User.updateOne(
-    { employeeRef: id },
-    { $set: { isActive: false }, $inc: { tokenVersion: 1 } },
-  );
+  const linkedUser = await User.findOne({ employeeRef: document._id })
+    .select("_id")
+    .lean();
+
+  if (!linkedUser) return;
+
+  // The login stays accessible during the 48-hour grace period so the
+  // employee can read the notification that their account is being deleted.
+  await Promise.all([
+    User.updateOne({ _id: linkedUser._id }, { $set: { deletionScheduledAt } }),
+    createAccountDeletionNotification(
+      String(linkedUser._id),
+      deletionScheduledAt,
+      ACCOUNT_DELETION_GRACE_HOURS,
+    ),
+  ]);
 }
 
 export interface EmployeeCsvResult {

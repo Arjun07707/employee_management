@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { Role } from "@/shared/constants";
 import type { SessionUserDTO } from "@/shared/types/account";
 import { ForbiddenError, UnauthorizedError } from "@/server/http/errors";
+import { isDeletionDue } from "@/server/auth/account-deletion";
 import { signSession } from "@/server/auth/jwt";
 import { User } from "@/server/models/user.model";
 import { loginSchema } from "@/shared/schemas/account.schema";
@@ -33,6 +34,16 @@ export async function login(
 
   if (!user || !passwordOk) {
     throw new UnauthorizedError("Invalid username or password");
+  }
+
+  if (isDeletionDue(user.deletionScheduledAt)) {
+    await User.updateOne(
+      { _id: user._id },
+      { $set: { isActive: false }, $inc: { tokenVersion: 1 } },
+    );
+    throw new ForbiddenError(
+      "Your account has been deleted. Please contact your administrator.",
+    );
   }
 
   if (!user.isActive) {

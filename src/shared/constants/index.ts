@@ -49,6 +49,12 @@ export const ROLES = ["admin", "viewer", "employee"] as const;
 
 export type Role = (typeof ROLES)[number];
 
+export const ACCOUNT_DELETION_GRACE_HOURS = 48;
+
+export const NOTIFICATION_TYPES = ["account_deletion_scheduled"] as const;
+
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
 export const EMPLOYEE_ID_PREFIX = "EMP";
 export const EMPLOYEE_COUNTER_ID = "employee";
 export const AUTH_COOKIE_NAME = "ems_token";
