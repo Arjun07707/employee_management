@@ -83,7 +83,11 @@ export function EmployeeCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={employee.name} size="md" />
+          <Avatar
+            name={employee.name}
+            size="md"
+            src={employee.profilePictureUrl}
+          />
           <div className="min-w-0">
             <p className="truncate font-medium text-foreground">
               {employee.name}

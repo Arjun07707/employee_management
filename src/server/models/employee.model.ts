@@ -12,10 +12,35 @@ import {
   DEPARTMENTS,
   EMPLOYEE_STATUSES,
   MAX_FUTURE_JOINING_DAYS,
+  PROFILE_PICTURE_TYPES,
 } from "@/shared/constants";
 
 const MAX_FUTURE_MS = MAX_FUTURE_JOINING_DAYS * 86_400_000;
 const PHONE_REGEX = /^\+?[0-9\s-]{7,15}$/;
+
+const profilePictureMetaSchema = new Schema(
+  {
+    contentType: {
+      type: String,
+      enum: PROFILE_PICTURE_TYPES,
+      required: true,
+    },
+    size: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    version: {
+      type: String,
+      required: true,
+    },
+    updatedAt: {
+      type: Date,
+      required: true,
+    },
+  },
+  { _id: false },
+);
 
 const employeeSchema = new Schema(
   {
@@ -77,6 +102,10 @@ const employeeSchema = new Schema(
       type: String,
       enum: EMPLOYEE_STATUSES,
       default: "active",
+    },
+    profilePicture: {
+      type: profilePictureMetaSchema,
+      default: null,
     },
     isDeleted: {
       type: Boolean,

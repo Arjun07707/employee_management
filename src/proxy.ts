@@ -80,6 +80,11 @@ async function readToken(
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
+
+  // Public profile pictures are intentionally viewable without a session,
+  // including by signed-in employees whose role restricts all other APIs.
+  if (matchesPath(pathname, "/api/public")) return NextResponse.next();
+
   const isApi = pathname.startsWith("/api");
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const claims = await readToken(token);

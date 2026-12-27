@@ -1,4 +1,5 @@
 import * as React from "react";
+import Image from "next/image";
 
 import { initials, tintIndex } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -9,6 +10,13 @@ const sizes = {
   lg: "size-16 text-xl",
   xl: "size-20 text-2xl",
 } as const;
+
+const dimensions = {
+  sm: 32,
+  md: 40,
+  lg: 64,
+  xl: 80,
+} as const satisfies Record<keyof typeof sizes, number>;
 
 /** Four neutral tones; no gradients. Order matters (index = tintIndex % 4). */
 const tones = [
@@ -21,10 +29,32 @@ const tones = [
 export interface AvatarProps {
   name: string;
   size?: keyof typeof sizes;
+  src?: string | null;
   className?: string;
 }
 
-export function Avatar({ name, size = "md", className }: AvatarProps) {
+export function Avatar({ name, size = "md", src, className }: AvatarProps) {
+  if (src) {
+    return (
+      <span
+        className={cn(
+          "relative inline-flex shrink-0 select-none overflow-hidden rounded-full bg-surface-2",
+          sizes[size],
+          className,
+        )}
+      >
+        <Image
+          src={src}
+          alt={name}
+          width={dimensions[size]}
+          height={dimensions[size]}
+          unoptimized
+          className="size-full object-cover"
+        />
+      </span>
+    );
+  }
+
   const tone = tones[tintIndex(name)]!;
 
   return (

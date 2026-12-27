@@ -47,7 +47,11 @@ export function EmployeeDetailsDialog({
           <DialogContent aria-describedby="employee-dialog-description">
             <DialogHeader>
               <div className="flex items-center gap-4">
-                <Avatar name={employee.name} size="lg" />
+                <Avatar
+                  name={employee.name}
+                  size="lg"
+                  src={employee.profilePictureUrl}
+                />
                 <div className="min-w-0">
                   <DialogTitle className="truncate">
                     {employee.name}

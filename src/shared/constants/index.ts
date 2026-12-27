@@ -51,6 +51,18 @@ export type Role = (typeof ROLES)[number];
 
 export const ACCOUNT_DELETION_GRACE_HOURS = 48;
 
+export const PROFILE_PICTURE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+] as const;
+
+export type ProfilePictureType = (typeof PROFILE_PICTURE_TYPES)[number];
+
+export const MAX_PROFILE_PICTURE_MB = 2;
+export const MAX_PROFILE_PICTURE_BYTES = MAX_PROFILE_PICTURE_MB * 1024 * 1024;
+
 export const NOTIFICATION_TYPES = ["account_deletion_scheduled"] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

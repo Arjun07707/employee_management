@@ -84,7 +84,7 @@ export function MyLeavesCard({
     <section className="rounded-card border border-border bg-surface p-5 sm:p-6 shadow-card">
       <header className="mb-5">
         <h2 className="eyebrow font-sans text-muted-foreground">
-          <span className="font-mono">03</span>
+          <span className="font-mono">04</span>
           <span aria-hidden="true"> / </span>
           My leave requests
         </h2>

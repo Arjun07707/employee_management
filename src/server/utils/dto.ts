@@ -12,6 +12,13 @@ import type {
   LeaveReviewerSummary,
 } from "@/shared/types/leave";
 
+export interface EmployeeProfilePictureInput {
+  contentType?: string | null;
+  size?: number | null;
+  version?: string | null;
+  updatedAt?: Date | string | null;
+}
+
 export interface EmployeeDTOInput {
   _id: unknown;
   employeeId: string;
@@ -23,6 +30,7 @@ export interface EmployeeDTOInput {
   salary: number;
   joiningDate: Date | string;
   status: string;
+  profilePicture?: EmployeeProfilePictureInput | null;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
@@ -38,6 +46,12 @@ function toIso(value: Date | string): string {
  * must be mapped through this function before it reaches an API response.
  */
 export function toEmployeeDTO(document: EmployeeDTOInput): Employee {
+  const picture = document.profilePicture;
+  const hasPicture = Boolean(picture?.version && picture.updatedAt);
+  const profilePictureUrl = hasPicture
+    ? `/api/public/profile-pictures/${encodeURIComponent(document.employeeId)}?v=${encodeURIComponent(picture!.version!)}`
+    : null;
+
   return {
     id: String(document._id),
     employeeId: document.employeeId,
@@ -49,6 +63,9 @@ export function toEmployeeDTO(document: EmployeeDTOInput): Employee {
     salary: document.salary,
     joiningDate: toIso(document.joiningDate),
     status: document.status as EmployeeStatus,
+    profilePictureUrl,
+    profilePictureUpdatedAt:
+      hasPicture && picture?.updatedAt ? toIso(picture.updatedAt) : null,
     createdAt: toIso(document.createdAt),
     updatedAt: toIso(document.updatedAt),
   };

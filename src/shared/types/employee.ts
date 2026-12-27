@@ -11,6 +11,8 @@ export interface Employee {
   salary: number;
   joiningDate: string;
   status: EmployeeStatus;
+  profilePictureUrl: string | null;
+  profilePictureUpdatedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

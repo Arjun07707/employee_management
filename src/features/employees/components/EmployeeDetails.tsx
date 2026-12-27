@@ -101,7 +101,11 @@ export function EmployeeDetails({
         className="relative overflow-hidden rounded-card border border-border bg-surface p-6"
       >
         <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          <Avatar name={employee.name} size="xl" />
+          <Avatar
+            name={employee.name}
+            size="xl"
+            src={employee.profilePictureUrl}
+          />
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-3">

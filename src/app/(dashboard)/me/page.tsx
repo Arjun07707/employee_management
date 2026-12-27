@@ -11,6 +11,7 @@ import { LeaveApplyForm } from "@/features/leaves/components/LeaveApplyForm";
 import { MyLeavesCard } from "@/features/leaves/components/MyLeavesCard";
 import { useOwnProfile } from "@/features/leaves/hooks/use-own-profile";
 import { useOwnLeaves } from "@/features/leaves/hooks/use-own-leaves";
+import { ProfilePictureCard } from "@/features/profile/components/ProfilePictureCard";
 import { formatDate, formatINR } from "@/lib/format";
 
 function SalaryCard() {
@@ -26,7 +27,7 @@ function SalaryCard() {
     <section className="rounded-card border border-border bg-surface p-5 sm:p-6 shadow-card">
       <header className="mb-5">
         <h2 className="eyebrow font-sans text-muted-foreground">
-          <span className="font-mono">01</span>
+          <span className="font-mono">02</span>
           <span aria-hidden="true"> / </span>
           Your salary
         </h2>
@@ -129,7 +130,8 @@ export default function MePage() {
             </PageTitle>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your salary, leave applications and account details.
+            Your profile picture, salary, leave applications and account
+            details.
           </p>
         </div>
         <div className="mt-5 space-y-[3px]" aria-hidden="true">
@@ -138,12 +140,14 @@ export default function MePage() {
         </div>
       </header>
 
+      <ProfilePictureCard />
+
       <SalaryCard />
 
       <section className="rounded-card border border-border bg-surface p-5 sm:p-6 shadow-card">
         <header className="mb-5">
           <h2 className="eyebrow font-sans text-muted-foreground">
-            <span className="font-mono">02</span>
+            <span className="font-mono">03</span>
             <span aria-hidden="true"> / </span>
             Apply for leave
           </h2>
@@ -164,7 +168,7 @@ export default function MePage() {
 
       <section className="rounded-card border border-border bg-surface p-5 sm:p-6 shadow-card">
         <h2 className="eyebrow font-sans text-muted-foreground">
-          <span className="font-mono">04</span>
+          <span className="font-mono">05</span>
           <span aria-hidden="true"> / </span>
           Account
         </h2>

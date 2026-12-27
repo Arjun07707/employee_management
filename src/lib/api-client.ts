@@ -58,13 +58,17 @@ export async function apiFetch<T>(
   options: ApiFetchOptions = {},
 ): Promise<T> {
   const { skipAuthRedirect, headers, ...init } = options;
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
 
   const response = await fetch(path, {
     credentials: "include",
     ...init,
     headers: {
       Accept: "application/json",
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.body && !isFormData
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...(headers ?? {}),
     },
   });
@@ -128,13 +132,17 @@ export async function apiFetchPaginated<T>(
   options: ApiFetchOptions = {},
 ): Promise<PaginatedResult<T>> {
   const { skipAuthRedirect, headers, ...init } = options;
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
 
   const response = await fetch(path, {
     credentials: "include",
     ...init,
     headers: {
       Accept: "application/json",
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.body && !isFormData
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...(headers ?? {}),
     },
   });

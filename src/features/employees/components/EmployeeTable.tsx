@@ -190,7 +190,11 @@ export function EmployeeTable({
             >
               <TableCell>
                 <div className="flex items-center gap-3">
-                  <Avatar name={employee.name} size="sm" />
+                  <Avatar
+                    name={employee.name}
+                    size="sm"
+                    src={employee.profilePictureUrl}
+                  />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">
                       {employee.name}

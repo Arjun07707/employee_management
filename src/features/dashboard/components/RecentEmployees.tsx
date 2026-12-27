@@ -89,7 +89,11 @@ export function RecentEmployees({ employees }: { employees: Employee[] }) {
                 className="flex items-center gap-3 rounded-md px-2 py-3 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span data-anim="avatar">
-                  <Avatar name={employee.name} size="sm" />
+                  <Avatar
+                    name={employee.name}
+                    size="sm"
+                    src={employee.profilePictureUrl}
+                  />
                 </span>
 
                 <div className="min-w-0 flex-1">
